@@ -108,7 +108,8 @@ body {
     <p style="text-align:right; margin-top:20px;">——<span data-cfg="signature"></span></p>
   </div>
 
-  <p class="reveal" style="text-align:center; color:var(--ink-soft); font-size:14px;">信写完了。但我还准备了一份东西 👇</p>
+  <p class="reveal" style="text-align:center; color:var(--ink-soft); font-size:14px;">信写完了。我还准备了一份东西 👇</p>
+  <button id="openQuiz" class="btn btn-pink reveal">拆开看看 🎁</button>
 </section>
 <section id="act2" class="act hidden">
   <div class="paper reveal">
@@ -129,7 +130,23 @@ body {
     <button id="btnThink" class="btn btn-ghost">再想想 🤔</button>
   </div>
 </section>
-<!-- ACT-3：原谅证书（Task 4 插入）-->
+<section id="act3" class="act hidden">
+  <div id="certPaper" class="paper" style="text-align:center; position:relative; overflow:hidden;">
+    <p style="font-size:13px; color:var(--ink-soft); letter-spacing:3px;">CERTIFICATE OF FORGIVENESS</p>
+    <h2 style="font-size:26px; color:var(--accent); margin:14px 0;">原 谅 证 书</h2>
+    <p style="margin:16px 0;">兹证明</p>
+    <p style="font-size:22px; font-weight:bold; color:var(--ink);"><span data-cfg="title"></span></p>
+    <p style="margin:16px 0;">已于 <span id="certDate"></span> 原谅了</p>
+    <p style="font-size:22px; font-weight:bold; color:var(--ink);"><span data-cfg="signature"></span></p>
+    <p style="margin:18px 0 8px; color:var(--ink-soft); font-size:14px;">特发此证，以资珍惜。</p>
+    <p style="text-align:right; margin-top:18px; font-size:14px;">已被原谅的人 敬上</p>
+
+    <div id="seal" style="position:absolute; right:22px; bottom:64px; width:86px; height:86px; border:4px solid #d33; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#d33; font-size:22px; font-weight:bold; letter-spacing:4px; transform:scale(0) rotate(-25deg); opacity:0; transform-origin:center;">已原谅</div>
+  </div>
+
+  <p id="whisper" class="reveal" style="text-align:center; color:var(--ink-soft); font-size:15px; max-width:420px; margin:8px auto 0;"></p>
+  <p class="reveal" style="text-align:center; margin-top:26px; font-size:15px;">把手机还给陈老师，让我亲口说剩下的话 🤍</p>
+</section>
 
 <script>
 /* ============================================================
@@ -252,6 +269,73 @@ document.getElementById("btnThink").addEventListener("click", function () {
     me.onclick = function () { document.getElementById("btnForgive").click(); };
   }
 });
+
+/* ============================================================
+ * 幕间衔接 + 第三幕：证书
+ * ============================================================ */
+document.getElementById("openQuiz").addEventListener("click", function () {
+  var act1 = document.getElementById("act1");
+  act1.style.transition = "opacity .5s ease";
+  act1.style.opacity = "0";
+  setTimeout(function () {
+    act1.classList.add("hidden");
+    var act2 = document.getElementById("act2");
+    act2.classList.remove("hidden");
+    bindReveal(act2);
+    act2.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 500);
+});
+
+document.getElementById("btnForgive").addEventListener("click", function () {
+  var act2 = document.getElementById("act2");
+  act2.style.transition = "opacity .5s ease";
+  act2.style.opacity = "0";
+  setTimeout(function () {
+    act2.classList.add("hidden");
+    var act3 = document.getElementById("act3");
+    act3.classList.remove("hidden");
+    bindReveal(act3);
+
+    /* 证书日期 = 打开当天 */
+    var d = new Date();
+    document.getElementById("certDate").textContent =
+      d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+    document.getElementById("whisper").textContent = CONFIG.whisper;
+
+    confetti();
+    act3.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    /* 印章延迟盖上 */
+    setTimeout(function () {
+      var seal = document.getElementById("seal");
+      seal.style.transition = "transform .45s cubic-bezier(.2,2.2,.6,.9), opacity .2s ease";
+      seal.style.transform = "scale(1) rotate(-14deg)";
+      seal.style.opacity = "1";
+    }, 900);
+  }, 500);
+});
+
+/* 撒花：一次性生成 40 个彩色小纸屑，动画结束自清理 */
+function confetti() {
+  if (!Element.prototype.animate) return; /* 老内核直接跳过撒花，不影响主流程 */
+  var colors = ["#f9a8bd", "#e8798f", "#ffd98a", "#a8d8f9", "#c7b9ff"];
+  for (var i = 0; i < 40; i++) {
+    (function (i) {
+      var c = document.createElement("div");
+      var size = 6 + Math.random() * 6;
+      c.style.cssText = "position:fixed; top:-12px; left:" + Math.random() * 100 + "vw; width:" + size + "px; height:" + size * 0.6 + "px; background:" + colors[i % colors.length] + "; z-index:99; pointer-events:none; border-radius:2px;";
+      document.body.appendChild(c);
+      var fall = c.animate(
+        [
+          { transform: "translateY(0) rotate(0)", opacity: 1 },
+          { transform: "translateY(" + (window.innerHeight + 30) + "px) rotate(" + (360 + Math.random() * 540) + "deg)", opacity: .7 },
+        ],
+        { duration: 1400 + Math.random() * 1200, easing: "cubic-bezier(.3,.4,.6,1)" }
+      );
+      fall.onfinish = function () { c.remove(); };
+    })(i);
+  }
+}
 </script>
 </body>
 </html>
