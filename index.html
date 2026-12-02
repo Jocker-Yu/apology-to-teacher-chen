@@ -257,6 +257,7 @@ var THINK_LINES = [
 var thinkCount = 0;
 document.getElementById("btnThink").addEventListener("click", function () {
   thinkCount++;
+  if (thinkCount > THINK_LINES.length - 1) return;
   if (thinkCount < THINK_LINES.length - 1) {
     /* 第 1、2 下：换求饶话 */
     this.textContent = THINK_LINES[thinkCount];
@@ -273,7 +274,10 @@ document.getElementById("btnThink").addEventListener("click", function () {
 /* ============================================================
  * 幕间衔接 + 第三幕：证书
  * ============================================================ */
+var opening = false;
 document.getElementById("openQuiz").addEventListener("click", function () {
+  if (opening) return;
+  opening = true;
   var act1 = document.getElementById("act1");
   act1.style.transition = "opacity .5s ease";
   act1.style.opacity = "0";
@@ -286,7 +290,10 @@ document.getElementById("openQuiz").addEventListener("click", function () {
   }, 500);
 });
 
+var forgiving = false;
 document.getElementById("btnForgive").addEventListener("click", function () {
+  if (forgiving) return;
+  forgiving = true;
   var act2 = document.getElementById("act2");
   act2.style.transition = "opacity .5s ease";
   act2.style.opacity = "0";
