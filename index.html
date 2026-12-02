@@ -72,7 +72,44 @@ body {
 </style>
 </head>
 <body>
-<!-- ACT-1：道歉信（Task 2 插入）-->
+<section id="act1" class="act">
+  <div class="paper reveal">
+    <p style="text-align:center; font-size:15px; color:var(--ink-soft); letter-spacing:2px;">— 封面 —</p>
+    <h1 style="text-align:center; font-size:24px; margin:16px 0; color:var(--accent);">
+      致 <span data-cfg="title"></span>
+    </h1>
+    <p style="text-align:center; color:var(--ink-soft); font-size:14px;">一封需要你慢慢往下看的信 🎀</p>
+  </div>
+
+  <div class="paper reveal">
+    <p><span data-cfg="title"></span>：</p>
+    <p>见字如面。</p>
+    <p><span data-cfg="incidentDate"></span>，我发微信问你几点睡。你回我三个字：</p>
+    <p style="text-align:center; font-size:18px; margin:10px 0; color:var(--accent);">“12点啊~”</p>
+    <p>就这一个“啊”，我在心里给你加了一整场戏——我以为你在嫌我烦，以为你不想理我，于是先委屈，后生气，还给你扣了一顶根本不存在的帽子。</p>
+  </div>
+
+  <div class="paper reveal">
+    <p>后来我把那条消息翻来覆去看了很多遍。越看越明白：</p>
+    <p>那个“啊”分明是温柔的，带着你平时说话软软的尾音。</p>
+    <p>是我自己戴上了找茬滤镜，把最温柔的一句话，看成了最难懂的谜语。</p>
+  </div>
+
+  <div class="paper reveal">
+    <p style="font-size:19px; color:var(--accent); font-weight:bold;">对不起。</p>
+    <p>你说话的样子没有一点问题，有问题的，是我自导自演的那场内心戏。</p>
+    <p>我不该拿自己脑补出来的语气，给你真心的回复定罪。</p>
+  </div>
+
+  <div class="paper reveal">
+    <p>以后你再发“啊”——不管是“12点啊”还是“好的啊”——我都先当你是在温柔地跟我说话。</p>
+    <p>因为你本来就是。</p>
+    <p>这封信没有语音，但每一句，我都按最温柔的语气，念给你听。</p>
+    <p style="text-align:right; margin-top:20px;">——<span data-cfg="signature"></span></p>
+  </div>
+
+  <p class="reveal" style="text-align:center; color:var(--ink-soft); font-size:14px;">信写完了。但我还准备了一份东西 👇</p>
+</section>
 <!-- ACT-2：试卷 + 原谅按钮（Task 3 插入）-->
 <!-- ACT-3：原谅证书（Task 4 插入）-->
 
@@ -105,6 +142,10 @@ function bindReveal(root) {
   }, { threshold: 0.25 });
   els.forEach(function (e) { io.observe(e); });
 }
+/* 把 CONFIG 填进 data-cfg 占位 */
+[].slice.call(document.querySelectorAll("[data-cfg]")).forEach(function (el) {
+  el.textContent = CONFIG[el.getAttribute("data-cfg")] || "";
+});
 bindReveal();
 </script>
 </body>
