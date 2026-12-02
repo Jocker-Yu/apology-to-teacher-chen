@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#fff7f0">
+<title>给陈老师的一封信</title>
+<style>
+/* ===== CONFIG 对应的 CSS 变量（内容改 CONFIG，不改这里）===== */
+:root {
+  --bg1: #fff7f0;
+  --bg2: #ffe9ec;
+  --ink: #6b4a52;
+  --ink-soft: #c4a3ad;
+  --accent: #e8798f;
+  --paper: #ffffff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(180deg, var(--bg1), var(--bg2) 60%, #ffdfe6);
+  color: var(--ink);
+  line-height: 1.9;
+  min-height: 100vh;
+  padding: 0 20px calc(40px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== 信纸卡片 ===== */
+.paper {
+  background: var(--paper);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(232, 121, 143, .12);
+  padding: 28px 24px;
+  margin: 24px auto;
+  max-width: 560px;
+}
+
+/* ===== 滚动浮现动画 ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.reveal.on { opacity: 1; transform: none; }
+
+/* ===== 通用按钮 ===== */
+.btn {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 14px auto;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 999px;
+  font-size: 17px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform .15s ease;
+  -webkit-user-select: none; user-select: none;
+}
+.btn:active { transform: scale(.96); }
+.btn-pink { background: linear-gradient(135deg, #f9a8bd, var(--accent)); color: #fff; box-shadow: 0 6px 18px rgba(232,121,143,.35); }
+.btn-ghost { background: #fff; color: var(--accent); border: 1.5px solid #f4c3cd; }
+
+/* ===== 隐藏/显示幕 ===== */
+.act { transition: opacity .6s ease; }
+.act.hidden { display: none; }
+</style>
+</head>
+<body>
+<!-- ACT-1：道歉信（Task 2 插入）-->
+<!-- ACT-2：试卷 + 原谅按钮（Task 3 插入）-->
+<!-- ACT-3：原谅证书（Task 4 插入）-->
+
+<script>
+/* ============================================================
+ * CONFIG：只改这里，不用碰其他代码
+ * ============================================================ */
+const CONFIG = {
+  title: "陈老师",                                  // 抬头称谓
+  signature: "付裕",                                // 落款
+  whisper: "以后的每一个「啊」，我都当成最温柔的来听。", // 证书下的悄悄话
+  incidentDate: "那天晚上",                          // 信里提到事件的日期文案
+};
+document.title = "给" + CONFIG.title + "的一封信";
+
+/* 滚动浮现：给所有 .reveal 元素挂 IntersectionObserver */
+function bindReveal(root) {
+  var els = (root || document).querySelectorAll(".reveal:not(.on)");
+  if (!("IntersectionObserver" in window)) {
+    els.forEach(function (e) { e.classList.add("on"); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add("on"); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.25 });
+  els.forEach(function (e) { io.observe(e); });
+}
+bindReveal();
+</script>
+</body>
+</html>
