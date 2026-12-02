@@ -119,7 +119,7 @@ body {
     <div id="quiz" style="margin-top:22px;"></div>
 
     <button id="submitQuiz" class="btn btn-pink" style="margin-top:24px;">交卷 ✔</button>
-    <p id="quizHint" style="text-align:center; font-size:13px; color:var(--ink-soft); min-height:20px;"></p>
+    <p id="quizHint" style="text-align:center; font-size:13px; color:var(--ink-soft); min-height:25px;"></p>
   </div>
 
   <div id="forgiveWrap" class="paper reveal hidden" style="text-align:center;">
@@ -193,7 +193,9 @@ var QUIZ = [
       label.appendChild(radio);
       label.appendChild(document.createTextNode(opt));
       label.addEventListener("change", function () {
-        label.style.background = "#ffe1e7";
+        [].forEach.call(box.querySelectorAll('input[name="' + radio.name + '"]'), function (r) {
+          r.parentNode.style.background = r.checked ? "#ffe1e7" : "#fff5f6";
+        });
       });
       box.appendChild(label);
     });
@@ -201,24 +203,28 @@ var QUIZ = [
 })();
 
 document.getElementById("submitQuiz").addEventListener("click", function () {
+  var me = this;
+  if (me.disabled) return;
+  me.disabled = true;
   var answered = QUIZ.every(function (_, qi) {
     return document.querySelector('input[name="q' + qi + '"]:checked');
   });
   var hint = document.getElementById("quizHint");
   if (!answered) {
     hint.textContent = "🥺 还有题没答……都是送分题呀。";
+    me.disabled = false; /* 没答完不锁死，允许补答再交 */
     return;
   }
   hint.textContent = "批卷中……";
-  var me = this;
   setTimeout(function () {
-    me.closest(".paper").style.transition = "opacity .5s ease";
-    me.closest(".paper").style.opacity = "0";
+    var paper = me.closest(".paper");
+    paper.style.transition = "opacity .5s ease";
+    paper.style.opacity = "0";
     setTimeout(function () {
-      me.closest(".paper").classList.add("hidden");
+      paper.classList.add("hidden");
       var fw = document.getElementById("forgiveWrap");
       fw.classList.remove("hidden");
-      bindReveal(fw);
+      requestAnimationFrame(function () { bindReveal(fw); });
       fw.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 500);
   }, 600);
