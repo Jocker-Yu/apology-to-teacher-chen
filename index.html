@@ -23,6 +23,7 @@ body {
   color: var(--ink);
   line-height: 1.9;
   min-height: 100vh;
+  padding: 0 20px 40px;
   padding: 0 20px calc(40px + env(safe-area-inset-bottom));
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
@@ -67,7 +68,7 @@ body {
 
 /* ===== 隐藏/显示幕 ===== */
 .act { transition: opacity .6s ease; }
-.act.hidden { display: none; }
+.hidden { display: none; }
 </style>
 </head>
 <body>
@@ -89,7 +90,10 @@ document.title = "给" + CONFIG.title + "的一封信";
 
 /* 滚动浮现：给所有 .reveal 元素挂 IntersectionObserver */
 function bindReveal(root) {
-  var els = (root || document).querySelectorAll(".reveal:not(.on)");
+  var els = [].slice.call((root || document).querySelectorAll(".reveal:not(.on)"));
+  if (root && root.classList.contains("reveal") && !root.classList.contains("on")) {
+    root.classList.add("on");
+  }
   if (!("IntersectionObserver" in window)) {
     els.forEach(function (e) { e.classList.add("on"); });
     return;
