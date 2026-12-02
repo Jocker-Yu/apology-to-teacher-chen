@@ -110,7 +110,25 @@ body {
 
   <p class="reveal" style="text-align:center; color:var(--ink-soft); font-size:14px;">信写完了。但我还准备了一份东西 👇</p>
 </section>
-<!-- ACT-2：试卷 + 原谅按钮（Task 3 插入）-->
+<section id="act2" class="act hidden">
+  <div class="paper reveal">
+    <p style="text-align:center; font-size:13px; color:var(--ink-soft); letter-spacing:2px;">绝密★启用前</p>
+    <h2 style="text-align:center; font-size:20px; margin:12px 0; color:var(--accent);">《认错态度检测试卷》</h2>
+    <p style="text-align:center; font-size:13px; color:var(--ink-soft);">命题人：<span data-cfg="signature"></span>　监考老师：<span data-cfg="title"></span></p>
+
+    <div id="quiz" style="margin-top:22px;"></div>
+
+    <button id="submitQuiz" class="btn btn-pink" style="margin-top:24px;">交卷 ✔</button>
+    <p id="quizHint" style="text-align:center; font-size:13px; color:var(--ink-soft); min-height:20px;"></p>
+  </div>
+
+  <div id="forgiveWrap" class="paper reveal hidden" style="text-align:center;">
+    <p style="font-size:18px;">批卷结果：<b style="color:var(--accent);">满分，认错态度端正。</b></p>
+    <p style="margin:10px 0 18px; font-size:18px;">那么，<span data-cfg="title"></span>，可以原谅我吗？</p>
+    <button id="btnForgive" class="btn btn-pink">原谅 🤍</button>
+    <button id="btnThink" class="btn btn-ghost">再想想 🤔</button>
+  </div>
+</section>
 <!-- ACT-3：原谅证书（Task 4 插入）-->
 
 <script>
@@ -147,6 +165,87 @@ function bindReveal(root) {
   el.textContent = CONFIG[el.getAttribute("data-cfg")] || "";
 });
 bindReveal();
+
+/* ============================================================
+ * 第二幕：试卷 + 原谅按钮状态机
+ * ============================================================ */
+var QUIZ = [
+  { q: "1. 这次的错在谁？", opts: ["A. 我", "B. 我", "C. 还是我"] },
+  { q: "2. 你那句“12点啊~”的语气是？", opts: ["A. 温柔", "B. 特别温柔", "C. 温柔到发光"] },
+  { q: "3. 我以后遇到看不懂的话，怎么办？", opts: ["A. 先想最温柔的意思", "B. 直接问你", "C. A 和 B 都做"] },
+];
+
+(function initQuiz() {
+  var box = document.getElementById("quiz");
+  QUIZ.forEach(function (item, qi) {
+    var p = document.createElement("p");
+    p.style.cssText = "margin:18px 0 8px; font-weight:bold;";
+    p.textContent = item.q;
+    box.appendChild(p);
+    item.opts.forEach(function (opt, oi) {
+      var label = document.createElement("label");
+      label.style.cssText = "display:block; padding:9px 12px; margin:6px 0; border-radius:10px; background:#fff5f6; font-size:15px;";
+      var radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "q" + qi;
+      radio.value = oi;
+      radio.style.cssText = "margin-right:10px; accent-color:#e8798f;";
+      label.appendChild(radio);
+      label.appendChild(document.createTextNode(opt));
+      label.addEventListener("change", function () {
+        label.style.background = "#ffe1e7";
+      });
+      box.appendChild(label);
+    });
+  });
+})();
+
+document.getElementById("submitQuiz").addEventListener("click", function () {
+  var answered = QUIZ.every(function (_, qi) {
+    return document.querySelector('input[name="q' + qi + '"]:checked');
+  });
+  var hint = document.getElementById("quizHint");
+  if (!answered) {
+    hint.textContent = "🥺 还有题没答……都是送分题呀。";
+    return;
+  }
+  hint.textContent = "批卷中……";
+  var me = this;
+  setTimeout(function () {
+    me.closest(".paper").style.transition = "opacity .5s ease";
+    me.closest(".paper").style.opacity = "0";
+    setTimeout(function () {
+      me.closest(".paper").classList.add("hidden");
+      var fw = document.getElementById("forgiveWrap");
+      fw.classList.remove("hidden");
+      bindReveal(fw);
+      fw.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 500);
+  }, 600);
+});
+
+/* “再想想”按钮：点 3 次软化，最后自己变成原谅 */
+var THINK_LINES = [
+  "再想想 🤔",
+  "好嘛，我再检讨一会儿 🥺",
+  "我错啦，奶茶已经在路上 🧋",
+  "好吧……那就原谅一下下 🤍",
+];
+var thinkCount = 0;
+document.getElementById("btnThink").addEventListener("click", function () {
+  thinkCount++;
+  if (thinkCount < THINK_LINES.length - 1) {
+    /* 第 1、2 下：换求饶话 */
+    this.textContent = THINK_LINES[thinkCount];
+  } else {
+    /* 第 3 下：自己变成原谅按钮 */
+    var me = this;
+    me.textContent = THINK_LINES[THINK_LINES.length - 1];
+    me.style.background = "linear-gradient(135deg,#f9a8bd,#e8798f)";
+    me.style.color = "#fff";
+    me.onclick = function () { document.getElementById("btnForgive").click(); };
+  }
+});
 </script>
 </body>
 </html>
